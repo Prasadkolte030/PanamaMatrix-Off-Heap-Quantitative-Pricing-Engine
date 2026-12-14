@@ -43,3 +43,13 @@ class MemoryTest {
             assertEquals(30.5f, memory.readFloat(2), 0.001f);
         }
     }
+
+    //Test 4 :Check invalid memory size
+     @Test
+    void testInvalidMemorySize() {
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> new OffHeapMemoryManager(0)
+        );
+    }
+
