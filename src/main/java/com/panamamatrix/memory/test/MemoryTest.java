@@ -1,10 +1,12 @@
 package com.panamamatrix.memory;
+
 import org.junit.jupiter.api.Test;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class MemoryTest {
 
-    // Test 1: Check memory allocation
+    // Test 1: Verify memory allocation
     @Test
     void testMemoryAllocation() {
         try (OffHeapMemoryManager memory =
@@ -14,7 +16,7 @@ class MemoryTest {
         }
     }
 
-    // Test 2: Check writing and reading values
+    // Test 2: Verify writing and reading float values
     @Test
     void testWriteAndReadFloat() {
         try (OffHeapMemoryManager memory =
@@ -28,7 +30,7 @@ class MemoryTest {
         }
     }
 
-    // Test 3: Check all memory values
+    // Test 3: Verify multiple memory locations
     @Test
     void testMultipleValues() {
         try (OffHeapMemoryManager memory =
@@ -44,8 +46,8 @@ class MemoryTest {
         }
     }
 
-    //Test 4 :Check invalid memory size
-     @Test
+    // Test 4: Verify zero-sized memory is rejected
+    @Test
     void testInvalidMemorySize() {
         assertThrows(
             IllegalArgumentException.class,
@@ -53,3 +55,51 @@ class MemoryTest {
         );
     }
 
+    // Test 5: Verify negative memory size is rejected
+    @Test
+    void testNegativeMemorySize() {
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> new OffHeapMemoryManager(-5)
+        );
+    }
+
+    // Test 6: Verify invalid write index
+    @Test
+    void testInvalidWriteIndex() {
+        try (OffHeapMemoryManager memory =
+                     new OffHeapMemoryManager(3)) {
+
+            assertThrows(
+                IndexOutOfBoundsException.class,
+                () -> memory.writeFloat(5, 100.0f)
+            );
+        }
+    }
+
+    // Test 7: Verify invalid read index
+    @Test
+    void testInvalidReadIndex() {
+        try (OffHeapMemoryManager memory =
+                     new OffHeapMemoryManager(3)) {
+
+            assertThrows(
+                IndexOutOfBoundsException.class,
+                () -> memory.readFloat(5)
+            );
+        }
+    }
+
+    // Test 8: Verify negative index
+    @Test
+    void testNegativeIndex() {
+        try (OffHeapMemoryManager memory =
+                     new OffHeapMemoryManager(3)) {
+
+            assertThrows(
+                IndexOutOfBoundsException.class,
+                () -> memory.readFloat(-1)
+            );
+        }
+    }
+}
