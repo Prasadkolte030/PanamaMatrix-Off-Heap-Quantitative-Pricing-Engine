@@ -16,7 +16,7 @@ public class OffHeapMemoryManager implements AutoCloseable {
 
         if (numberOfFloats <= 0) {
             throw new IllegalArgumentException(
-                "Memory size must be greater than zero."
+                "Memory size must be greate than zero"
             );
         }
 
@@ -91,6 +91,6 @@ public class OffHeapMemoryManager implements AutoCloseable {
     @Override
     public void close() {
         arena.close();
-        System.out.println("\nOff-Heap Memory Released Successfully!");
+        System.out.println("\nOff-Heap Memory Released Sucessfully!");
     }
 }
