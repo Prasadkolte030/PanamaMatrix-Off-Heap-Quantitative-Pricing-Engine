@@ -1,0 +1,18 @@
+# Maven build output
+target/
+
+# Generated native binaries
+*.dll
+*.so
+*.dylib
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+
+# OS files
+.DS_Store
+Thumbs.db
+
+classpath.txt

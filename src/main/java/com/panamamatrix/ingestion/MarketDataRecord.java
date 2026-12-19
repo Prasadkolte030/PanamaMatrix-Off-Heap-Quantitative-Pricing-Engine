@@ -1,66 +1,44 @@
-package com.panamamatrix.nativeinterop;
 
-import java.lang.foreign.Arena;
-import java.lang.foreign.FunctionDescriptor;
-import java.lang.foreign.Linker;
-import java.lang.foreign.SymbolLookup;
-import java.lang.foreign.ValueLayout;
+package com.panamamatrix.ingestion;
 
-import java.lang.invoke.MethodHandle;
-import java.nio.file.Path;
+public class MarketDataRecord {
 
-public class NativeInteropDemo {
+    private final String symbol;
+    private final double price;
+    private final int quantity;
+    private final long timestamp;
 
-    public static void main(String[] args) throws Throwable {
+    public MarketDataRecord(String symbol, double price,
+                            int quantity, long timestamp) {
+        this.symbol = symbol;
+        this.price = price;
+        this.quantity = quantity;
+        this.timestamp = timestamp;
+    }
 
-        // Read native library path from command-line argument
-        if (args.length == 0) {
-            System.out.println(
-                "Please provide the native library path."
-            );
-            return;
-        }
+    public String getSymbol() {
+        return symbol;
+    }
 
-        Path libraryPath = Path.of(args[0])
-                               .toAbsolutePath();
+    public double getPrice() {
+        return price;
+    }
 
-        // Create native linker
-        Linker linker = Linker.nativeLinker();
+    public int getQuantity() {
+        return quantity;
+    }
 
-        // Manage native library lifetime
-        try (Arena arena = Arena.ofConfined()) {
+    public long getTimestamp() {
+        return timestamp;
+    }
 
-            // Load native library
-            SymbolLookup lookup =
-                    SymbolLookup.libraryLookup(libraryPath, arena);
-
-            // Find C function
-            var symbol = lookup.find("add_numbers")
-                    .orElseThrow(
-                        () -> new IllegalStateException(
-                            "Native function not found."
-                        )
-                    );
-
-            // Define C function signature:
-            // int add_numbers(int, int)
-            MethodHandle addHandle = linker.downcallHandle(
-                symbol,
-                FunctionDescriptor.of(
-                    ValueLayout.JAVA_INT,
-                    ValueLayout.JAVA_INT,
-                    ValueLayout.JAVA_INT
-                )
-            );
-
-            // Call native C function
-            int result = (int) addHandle.invokeExact(10, 20);
-
-            System.out.println("PANAMAMATRIX NATIVE DEMO");
-            System.out.println("-----------------------");
-            System.out.println("First Number: 10");
-            System.out.println("Second Number: 20");
-            System.out.println("C Function Result: " + result);
-        }
+    @Override
+    public String toString() {
+        return "MarketDataRecord{" +
+                "symbol='" + symbol + '\'' +
+                ", price=" + price +
+                ", quantity=" + quantity +
+                ", timestamp=" + timestamp +
+                '}';
     }
 }
