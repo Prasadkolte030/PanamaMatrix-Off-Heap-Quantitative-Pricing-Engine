@@ -47,6 +47,15 @@ public class MonteCarlo {
     }
 
     public static void main(String[] args) {
-        OptionParameters option = new OptionParameters(
+       
+        OptionParameters option =
+                new OptionParameters(100, 100, 0.05, 0.20, 1.0);
+
+        double price = calculateCallPrice(option, 100000);
+
+        System.out.printf(
+                "Monte Carlo Call Option Price: %.4f%n", price);
+    }
+}
               
 
