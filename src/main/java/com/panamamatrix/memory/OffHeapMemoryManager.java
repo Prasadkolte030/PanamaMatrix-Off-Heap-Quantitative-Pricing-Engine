@@ -1,20 +1,21 @@
-
 package com.panamamatrix.memory;
-
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
 
-public class OffHeapMemoryManager implements AutoCloseable {
+public class OffHeapMemoryManager implements AutoCloseable 
+{
 
     private final Arena arena;
     private final MemorySegment memory;
     private final long size;
 
     // Constructor: Allocate off-heap memory
-    public OffHeapMemoryManager(long numberOfFloats) {
+    public OffHeapMemoryManager(long numberOfFloats) 
+    {
 
-        if (numberOfFloats <= 0) {
+        if (numberOfFloats <= 0) 
+        {
             throw new IllegalArgumentException(
                 "Memory size must be greate than zero"
             );
@@ -38,7 +39,8 @@ public class OffHeapMemoryManager implements AutoCloseable {
     }
 
     // Write a float value into off-heap memory
-    public void writeFloat(long index, float value) {
+    public void writeFloat(long index, float value) 
+    {
 
         checkIndex(index);
 
@@ -50,7 +52,8 @@ public class OffHeapMemoryManager implements AutoCloseable {
     }
 
     // Read a float value from off-heap memory
-    public float readFloat(long index) {
+    public float readFloat(long index)
+    {
 
         checkIndex(index);
 
@@ -61,7 +64,8 @@ public class OffHeapMemoryManager implements AutoCloseable {
     }
 
     // Display all stored values
-    public void displayMemory() {
+    public void displayMemory() 
+    {
 
         System.out.println("\nStored Off-Heap Values:");
 
@@ -73,14 +77,17 @@ public class OffHeapMemoryManager implements AutoCloseable {
     }
 
     // Return the number of allocated elements
-    public long getSize() {
+    public long getSize() 
+    {
         return size;
     }
 
     // Validate memory index
-    private void checkIndex(long index) {
+    private void checkIndex(long index) 
+    {
 
-        if (index < 0 || index >= size) {
+        if (index < 0 || index >= size) 
+        {
             throw new IndexOutOfBoundsException(
                 "Invalid memory index: " + index
             );
@@ -89,7 +96,8 @@ public class OffHeapMemoryManager implements AutoCloseable {
 
     // Release allocated off-heap memory
     @Override
-    public void close() {
+    public void close() 
+    {
         arena.close();
         System.out.println("\nOff-Heap Memory Released Sucessfully!");
     }
