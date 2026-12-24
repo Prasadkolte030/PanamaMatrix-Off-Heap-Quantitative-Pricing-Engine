@@ -39,6 +39,15 @@ public class VectorBenchmarkTest {
         // 4. Error handling for mismatched array lengths
         testMismatchedLengths();
 
+        // 5. Week 2 operations: subtract, fma, max, sum, sumDouble, callPayoff
+        System.out.println();
+        System.out.println("--- WEEK 2 OPERATIONS TESTS ---");
+        for (int size : testSizes) {
+            testWeek2SizeMatch(size);
+        }
+        testWeek2KnownValues();
+        testWeek2NullAndMismatchHandling();
+
         System.out.println();
         System.out.println("------------------------------------------------------------");
         System.out.println("TOTAL PASSED: " + passed + " | TOTAL FAILED: " + failed);
@@ -188,6 +197,137 @@ public class VectorBenchmarkTest {
             }
         }
         return "";
+    }
+
+    private static void testWeek2SizeMatch(int size) {
+        Random random = new Random(5678L + size);
+        float[] a = new float[size];
+        float[] b = new float[size];
+        float[] c = new float[size];
+
+        for (int i = 0; i < size; i++) {
+            a[i] = (random.nextFloat() - 0.5f) * 200.0f;
+            b[i] = (random.nextFloat() - 0.5f) * 200.0f;
+            c[i] = (random.nextFloat() - 0.5f) * 50.0f;
+        }
+
+        float[] sSub = new float[size];
+        float[] vSub = new float[size];
+        ScalarBenchmark.subtract(a, b, sSub);
+        VectorBenchmark.subtract(a, b, vSub);
+        assertCondition("subtract matches for size " + size + " (rem " + (size % 8) + ")",
+                Arrays.equals(sSub, vSub), firstMismatch(sSub, vSub));
+
+        float[] sFma = new float[size];
+        float[] vFma = new float[size];
+        ScalarBenchmark.fma(a, b, c, sFma);
+        VectorBenchmark.fma(a, b, c, vFma);
+        double fmaMaxRel = maxRelativeDiff(sFma, vFma);
+        assertCondition("fma matches (tol 1e-6 rel) for size " + size + " (rem " + (size % 8) + ")",
+                fmaMaxRel <= 1e-6, "maxRelDiff=" + fmaMaxRel);
+
+        float[] sMax = new float[size];
+        float[] vMax = new float[size];
+        ScalarBenchmark.max(a, b, sMax);
+        VectorBenchmark.max(a, b, vMax);
+        assertCondition("max matches for size " + size + " (rem " + (size % 8) + ")",
+                Arrays.equals(sMax, vMax), firstMismatch(sMax, vMax));
+
+        float sSum = ScalarBenchmark.sum(a);
+        float vSum = VectorBenchmark.sum(a);
+        double sumRef = ScalarBenchmark.sumDouble(a);
+        double vSumDouble = VectorBenchmark.sumDouble(a);
+        double sumTol = Math.max(1e-4, Math.abs(sumRef) * 1e-4 + size * 1e-5);
+        double sumDoubleTol = Math.max(1e-4, Math.abs(sumRef) * 1e-5 + size * 1e-6);
+        assertCondition("sum (float) matches within tol for size " + size,
+                Math.abs((double) sSum - (double) vSum) <= sumTol,
+                "scalar=" + sSum + ", vector=" + vSum + ", ref=" + sumRef);
+        assertCondition("sumDouble matches ref within tol for size " + size,
+                Math.abs(sumRef - vSumDouble) <= sumDoubleTol,
+                "scalarDouble=" + sumRef + ", vectorDouble=" + vSumDouble);
+
+        float strike = 10.5f;
+        float[] sPay = new float[size];
+        float[] vPay = new float[size];
+        ScalarBenchmark.callPayoff(a, strike, sPay);
+        VectorBenchmark.callPayoff(a, strike, vPay);
+        assertCondition("callPayoff matches for size " + size + " (rem " + (size % 8) + ")",
+                Arrays.equals(sPay, vPay), firstMismatch(sPay, vPay));
+    }
+
+    private static void testWeek2KnownValues() {
+        float[] a = { 1f, -2f, 3f, 4f, -5f, 6f, 7f, 8f, 9f, 10f };
+        float[] b = { 10f, 5f, 3f, 1f, -10f, 2f, 0f, 8f, -1f, 4f };
+        float[] c = { 0.5f, 1f, 2f, 3f, 4f, 5f, 6f, 7f, 8f, 9f };
+
+        float[] expectedSub = { -9f, -7f, 0f, 3f, 5f, 4f, 7f, 0f, 10f, 6f };
+        float[] expectedFma = { 10.5f, -9f, 11f, 7f, 54f, 17f, 6f, 71f, -1f, 49f };
+        float[] expectedMax = { 10f, 5f, 3f, 4f, -5f, 6f, 7f, 8f, 9f, 10f };
+        float[] expectedPay = { 0f, 0f, 0f, 0f, 0f, 1f, 2f, 3f, 4f, 5f };
+
+        float[] out = new float[a.length];
+
+        VectorBenchmark.subtract(a, b, out);
+        assertCondition("known values: VectorBenchmark.subtract",
+                Arrays.equals(expectedSub, out), firstMismatch(expectedSub, out));
+
+        VectorBenchmark.fma(a, b, c, out);
+        assertCondition("known values: VectorBenchmark.fma",
+                Arrays.equals(expectedFma, out), firstMismatch(expectedFma, out));
+
+        VectorBenchmark.max(a, b, out);
+        assertCondition("known values: VectorBenchmark.max",
+                Arrays.equals(expectedMax, out), firstMismatch(expectedMax, out));
+
+        assertCondition("known values: VectorBenchmark.sum == 41.0f",
+                VectorBenchmark.sum(a) == 41.0f, "got " + VectorBenchmark.sum(a));
+
+        assertCondition("known values: VectorBenchmark.sumDouble == 41.0",
+                VectorBenchmark.sumDouble(a) == 41.0, "got " + VectorBenchmark.sumDouble(a));
+
+        VectorBenchmark.callPayoff(a, 5.0f, out);
+        assertCondition("known values: VectorBenchmark.callPayoff",
+                Arrays.equals(expectedPay, out), firstMismatch(expectedPay, out));
+    }
+
+    private static void testWeek2NullAndMismatchHandling() {
+        float[] len4 = { 1f, 2f, 3f, 4f };
+        float[] len3 = { 1f, 2f, 3f };
+        float[] out4 = new float[4];
+
+        // Null checks
+        assertThrowsIllegalArg("ScalarBenchmark.subtract (null)", () -> ScalarBenchmark.subtract(null, len4, out4));
+        assertThrowsIllegalArg("VectorBenchmark.subtract (null)", () -> VectorBenchmark.subtract(len4, null, out4));
+        assertThrowsIllegalArg("ScalarBenchmark.fma (null)", () -> ScalarBenchmark.fma(len4, len4, null, out4));
+        assertThrowsIllegalArg("VectorBenchmark.fma (null)", () -> VectorBenchmark.fma(len4, len4, len4, null));
+        assertThrowsIllegalArg("ScalarBenchmark.max (null)", () -> ScalarBenchmark.max(null, len4, out4));
+        assertThrowsIllegalArg("VectorBenchmark.max (null)", () -> VectorBenchmark.max(len4, null, out4));
+        assertThrowsIllegalArg("ScalarBenchmark.sum (null)", () -> ScalarBenchmark.sum(null));
+        assertThrowsIllegalArg("VectorBenchmark.sum (null)", () -> VectorBenchmark.sum(null));
+        assertThrowsIllegalArg("ScalarBenchmark.sumDouble (null)", () -> ScalarBenchmark.sumDouble(null));
+        assertThrowsIllegalArg("VectorBenchmark.sumDouble (null)", () -> VectorBenchmark.sumDouble(null));
+        assertThrowsIllegalArg("ScalarBenchmark.callPayoff (null)", () -> ScalarBenchmark.callPayoff(null, 5f, out4));
+        assertThrowsIllegalArg("VectorBenchmark.callPayoff (null)", () -> VectorBenchmark.callPayoff(len4, 5f, null));
+
+        // Mismatch checks
+        assertThrowsIllegalArg("ScalarBenchmark.subtract (mismatch)", () -> ScalarBenchmark.subtract(len4, len3, out4));
+        assertThrowsIllegalArg("VectorBenchmark.subtract (mismatch)", () -> VectorBenchmark.subtract(len4, len3, out4));
+        assertThrowsIllegalArg("ScalarBenchmark.fma (mismatch)", () -> ScalarBenchmark.fma(len4, len4, len3, out4));
+        assertThrowsIllegalArg("VectorBenchmark.fma (mismatch)", () -> VectorBenchmark.fma(len4, len4, len3, out4));
+        assertThrowsIllegalArg("ScalarBenchmark.max (mismatch)", () -> ScalarBenchmark.max(len4, len3, out4));
+        assertThrowsIllegalArg("VectorBenchmark.max (mismatch)", () -> VectorBenchmark.max(len4, len3, out4));
+        assertThrowsIllegalArg("ScalarBenchmark.callPayoff (mismatch)", () -> ScalarBenchmark.callPayoff(len3, 5f, out4));
+        assertThrowsIllegalArg("VectorBenchmark.callPayoff (mismatch)", () -> VectorBenchmark.callPayoff(len3, 5f, out4));
+    }
+
+    private static double maxRelativeDiff(float[] expected, float[] actual) {
+        double maxRel = 0.0;
+        for (int i = 0; i < expected.length; i++) {
+            double absDiff = Math.abs((double) expected[i] - (double) actual[i]);
+            double scale = Math.max(1.0, Math.abs((double) expected[i]));
+            maxRel = Math.max(maxRel, absDiff / scale);
+        }
+        return maxRel;
     }
 }
 
