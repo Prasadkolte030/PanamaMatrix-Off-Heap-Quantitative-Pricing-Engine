@@ -69,7 +69,8 @@ public class OffHeapMemoryManager implements AutoCloseable
 
         System.out.println("\nStored Off-Heap Values:");
 
-        for (long i = 0; i < size; i++) {
+        for (long i = 0; i < size; i++) 
+        {
             System.out.println(
                 "Index " + i + " : " + readFloat(i)
             );
