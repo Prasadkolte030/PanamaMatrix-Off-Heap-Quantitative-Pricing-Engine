@@ -1,37 +1,47 @@
+
 package com.panamamatrix;
 
-import com.panamamatrix.memory.MemoryDemo;
-import com.panamamatrix.finance.MonteCarlo;
+import com.panamamatrix.integration.EngineIntegration;
 
+/**
+ * Main entry point for the PanamaMatrix Off-Heap
+ * Quantitative Pricing Engine.
+ *
+ * @author Prasad Kolte
+ */
 public class Main {
 
     public static void main(String[] args) {
 
-        System.out.println("========================================");
+        System.out.println("==============================================");
         System.out.println("       PANAMAMATRIX PRICING ENGINE");
-        System.out.println("========================================");
-
-        System.out.println("\nStarting PanamaMatrix...\n");
+        System.out.println("==============================================");
+        System.out.println("Project: Off-Heap Quantitative Pricing Engine");
+        System.out.println("Technology: Java 22 Project Panama");
+        System.out.println("----------------------------------------------");
 
         try {
-            System.out.println("1. OFF-HEAP MEMORY MANAGEMENT");
-            System.out.println("----------------------------------------");
+            // Create the engine integration object
+            EngineIntegration engine = new EngineIntegration();
 
-            MemoryDemo.main(new String[]{});
+            // Start the pricing engine
+            engine.execute();
 
-            System.out.println("\n2. MONTE CARLO OPTION PRICING");
-            System.out.println("----------------------------------------");
-
-            MonteCarlo.main(new String[]{});
-
-            System.out.println("\n========================================");
-            System.out.println("     PANAMAMATRIX EXECUTION COMPLETED");
-            System.out.println("========================================");
+            System.out.println("----------------------------------------------");
+            System.out.println("PanamaMatrix execution completed.");
 
         } catch (Exception e) {
-            System.err.println("Error while running PanamaMatrix:");
+
+            System.err.println("PanamaMatrix execution failed.");
+            System.err.println("Error: " + e.getMessage());
+
             e.printStackTrace();
+
+        } finally {
+
+            System.out.println("==============================================");
+            System.out.println("          ENGINE SHUTDOWN");
+            System.out.println("==============================================");
         }
     }
 }
-
