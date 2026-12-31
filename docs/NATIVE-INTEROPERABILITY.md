@@ -95,3 +95,50 @@ The implementation uses `Arena.ofConfined()` to manage the lifetime of the nativ
 ## 8. Conclusion
 
 The implementation successfully demonstrates Java-to-C native interoperability using the Project Panama FFM API. Native addition, multiplication and option payoff calculations were executed successfully without JNI wrappers.
+
+
+## Week 3 – Native Integration Improvements
+
+### Reusable Java Integration
+
+The NativeCalculator class was improved to provide reusable Java methods for native C functions.
+
+The following methods are available:
+
+- add(int a, int b)
+- multiply(int a, int b)
+- callPayoff(double spot, double strike)
+- putPayoff(double spot, double strike)
+
+The class implements AutoCloseable and uses Arena.ofConfined() to manage the native library lookup lifetime.
+
+### Automated Testing
+
+JUnit 5 was used to test the native integration through NativeCalculatorTest.java.
+
+The following six test cases were executed:
+
+1. Addition of two numbers.
+2. Multiplication of two numbers.
+3. Call option payoff when spot is greater than strike.
+4. Put option payoff when spot is less than strike.
+5. Call and put payoffs when spot equals strike.
+6. Call and put payoffs when spot is zero.
+
+### Test Execution
+
+Command:
+
+mvn "-DargLine=--enable-native-access=ALL-UNNAMED" clean test
+
+### Test Results
+
+- Total tests: 6
+- Passed: 6
+- Failed: 0
+- Errors: 0
+- Skipped: 0
+
+Build Status: SUCCESS
+
+The native C functions were successfully invoked from Java using the Foreign Function & Memory API.
